@@ -25,7 +25,7 @@ const diagram = create({
 });
 ```
 
-Node coordinates are SVG viewBox coordinates and represent node centres.
+The container must be a DOM element. Node coordinates are SVG viewBox coordinates and represent node centres.
 
 ## API
 
@@ -41,7 +41,7 @@ Options: `width` (800), `height` (480), `nodeWidth` (150), `nodeHeight` (64), `r
 
 ## Examples and development
 
-Open `examples/network-map.html` or `examples/process-flow.html` through a local static server (ES modules do not run reliably from `file://`). Requires Node.js 18+:
+Open `examples/network-map.html` or `examples/process-flow.html` through a local static server (ES modules do not run reliably from `file://`). Requires Node.js 18+ for tests:
 
 ```sh
 npm test
