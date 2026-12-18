@@ -1,12 +1,18 @@
 {
   "name": "tajemnik-diagrams",
-  "version": "1.0.0",
-  "description": "A dependency-free SVG diagram and animation engine for the web.",
+  "version": "1.0.1",
+  "description": "A dependency-free, accessible SVG diagram and animation engine for the web.",
   "type": "module",
   "main": "./src/index.js",
   "exports": { ".": "./src/index.js", "./styles.css": "./src/styles.css" },
-  "scripts": { "test": "node --test", "check": "node --check src/index.js && node --check test/engine.test.js" },
+  "files": ["src/index.js", "src/styles.css", "LICENSE", "README.md"],
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/index.js && node --check test/engine.test.js",
+    "verify": "npm test && npm run check && npm pack --dry-run",
+    "serve": "python3 -m http.server 8000"
+  },
   "engines": { "node": ">=18" },
   "license": "GPL-3.0-or-later",
-  "keywords": ["svg", "diagram", "visualization", "animation", "flowchart"]
+  "keywords": ["svg", "diagram", "visualization", "flowchart", "graph", "architecture"]
 }

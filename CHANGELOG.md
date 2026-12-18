@@ -1,7 +1,11 @@
 # Changelog
 
-## 1.0.0
+## 1.0.1
+- Harden graph validation and make updates atomic.
+- Validate dimensions and node sizes.
+- Support reverse-direction edges.
+- Add API and architecture documentation and expanded tests.
+- Include the complete GPL-3.0 license text.
 
-- Initial SVG graph renderer with nodes, labelled edges and optional animated paths.
-- Keyboard activation, accessible node labels and reduced-motion CSS.
-- Update, select and destroy API; dependency-free Node test suite.
+## 1.0.0
+- Initial SVG renderer with node selection, update and destroy lifecycle.
