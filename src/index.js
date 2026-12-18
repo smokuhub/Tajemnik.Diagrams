@@ -1,11 +1,10 @@
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const DEFAULTS = { width: 800, height: 480, nodeWidth: 150, nodeHeight: 64, radius: 12, className: 'td-diagram', ariaLabel: 'Diagram', interactive: true, animate: true };
-let instanceCounter = 0;
 
 function element(doc, name, attrs = {}, text) {
   const node = doc.createElementNS(SVG_NS, name);
   for (const [key, value] of Object.entries(attrs)) {
-    if (value === undefined || value === null || key.startsWith('on')) continue;
+    if (value === undefined || value === null || key === 'on' || key.startsWith('on')) continue;
     node.setAttribute(key, String(value));
   }
   if (text !== undefined) node.textContent = String(text);
@@ -38,7 +37,8 @@ export function create(options = {}) {
   let destroyed = false;
   const svg = element(doc, 'svg', { xmlns: SVG_NS, viewBox: `0 0 ${config.width} ${config.height}`, role: 'img', 'aria-label': config.ariaLabel, class: config.className, width: '100%', height: '100%', preserveAspectRatio: 'xMidYMid meet' });
   const defs = element(doc, 'defs');
-  const marker = element(doc, 'marker', { id: `td-arrow-${++instanceCounter}`, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+  const markerId = `td-arrow-${Math.random().toString(36).slice(2)}`;
+  const marker = element(doc, 'marker', { id: markerId, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
   marker.append(element(doc, 'path', { d: 'M 0 0 L 10 5 L 0 10 z', class: 'td-arrowhead' }));
   defs.append(marker);
   svg.append(defs);
@@ -47,22 +47,22 @@ export function create(options = {}) {
   svg.append(edgeLayer, nodeLayer);
   container.appendChild(svg);
 
-  function point(node, side) {
-    const w = Number(node.width || config.nodeWidth);
-    if (side === 'left') return [Number(node.x) - w / 2, Number(node.y)];
-    if (side === 'right') return [Number(node.x) + w / 2, Number(node.y)];
-    return [Number(node.x), Number(node.y)];
-  }
   function render() {
     edgeLayer.replaceChildren();
     nodeLayer.replaceChildren();
     const byId = new Map(nodes.map(n => [n.id, n]));
     for (const edge of edges) {
       const a = byId.get(edge.from), b = byId.get(edge.to);
-      const [x1, y1] = point(a, 'right'), [x2, y2] = point(b, 'left');
+      const aw = Number(a.width || config.nodeWidth), bw = Number(b.width || config.nodeWidth);
+      const x1 = Number(a.x) + aw / 2, y1 = Number(a.y);
+      const x2 = Number(b.x) - bw / 2, y2 = Number(b.y);
       const dx = Math.max(36, Math.abs(x2 - x1) * 0.45);
-      edgeLayer.append(element(doc, 'path', { d: `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`, class: `td-edge${edge.animated && config.animate ? ' td-edge--animated' : ''}`, fill: 'none', 'marker-end': `url(#${marker.id})`, 'data-from': edge.from, 'data-to': edge.to }));
-      if (edge.label) edgeLayer.append(element(doc, 'text', { x: (x1 + x2) / 2, y: (y1 + y2) / 2 - 8, class: 'td-edge-label', 'text-anchor': 'middle' }, edge.label));
+      const path = element(doc, 'path', { d: `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`, class: `td-edge${edge.animated && config.animate ? ' td-edge--animated' : ''}`, fill: 'none', 'marker-end': `url(#${markerId})`, 'data-from': edge.from, 'data-to': edge.to });
+      edgeLayer.append(path);
+      if (edge.label) {
+        const tx = (x1 + x2) / 2, ty = (y1 + y2) / 2 - 8;
+        edgeLayer.append(element(doc, 'text', { x: tx, y: ty, class: 'td-edge-label', 'text-anchor': 'middle' }, edge.label));
+      }
     }
     for (const node of nodes) {
       const w = Number(node.width || config.nodeWidth), h = Number(node.height || config.nodeHeight);
