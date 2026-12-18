@@ -1,59 +1,71 @@
 # Tajemnik.Diagrams
 
-**A lightweight, dependency-free SVG diagram and animation engine for the web.**
+A lightweight, dependency-free JavaScript engine for interactive SVG diagrams: architecture maps, process flows, service topologies and data pipelines.
 
-Tajemnik.Diagrams renders declarative node-and-edge graphs as accessible native SVG. Use it for network maps, process flows, architecture sketches and data pipelines. It has no runtime dependencies and does not use `innerHTML`, `eval`, canvas or remote services.
+- Native scalable SVG; no runtime dependencies.
+- Keyboard and pointer interaction, text-safe labels and reduced-motion support.
+- Small API: create, select, update and destroy.
+- ES modules; Node.js 18+ for tests.
+- No network requests, eval, innerHTML or canvas.
 
 ## Quick start
 
-```js
-import { create } from './src/index.js';
-import './src/styles.css';
+Serve the repository over HTTP (ES modules may not run from file://), then import the engine and stylesheet:
 
-const diagram = create({
-  container: document.querySelector('#diagram'),
-  nodes: [
-    { id: 'source', label: 'Data source', x: 100, y: 120 },
-    { id: 'worker', label: 'Processor', x: 350, y: 120 },
-    { id: 'store', label: 'Storage', x: 600, y: 120 }
-  ],
-  edges: [
-    { from: 'source', to: 'worker', label: 'events', animated: true },
-    { from: 'worker', to: 'store', label: 'records' }
-  ],
-  onNodeClick(node) { console.log('Selected', node.id); }
-});
+```html
+<link rel="stylesheet" href="./src/styles.css">
+<div id="diagram"></div>
+<script type="module">
+  import { create } from './src/index.js';
+  const diagram = create({
+    container: document.querySelector('#diagram'),
+    ariaLabel: 'Order processing',
+    nodes: [
+      { id: 'order', label: 'New order', x: 100, y: 120 },
+      { id: 'payment', label: 'Payment', x: 350, y: 120 },
+      { id: 'dispatch', label: 'Dispatch', x: 600, y: 120 }
+    ],
+    edges: [
+      { from: 'order', to: 'payment', label: 'validate' },
+      { from: 'payment', to: 'dispatch', label: 'approved', animated: true }
+    ],
+    onNodeClick(node) { console.log('Selected:', node.id); }
+  });
+  // diagram.update({ nodes: nextNodes, edges: nextEdges });
+  // diagram.destroy();
+</script>
 ```
 
-The container must be a DOM element. Node coordinates are SVG viewBox coordinates and represent node centres.
+Node x/y values are the centre point in SVG viewBox coordinates (default 800 × 480). The SVG scales to its container width while preserving aspect ratio.
+
+## Examples
+
+- examples/network-map.html — selectable service architecture.
+- examples/process-flow.html — release pipeline with animated edges.
+
+Run npm run serve and open the examples through the local server.
 
 ## API
 
-- `create({ container, nodes, edges, ...options })` creates and mounts a diagram.
-- `diagram.element` exposes the generated SVG element.
-- `diagram.select(id)` returns the corresponding SVG node group or `null`.
-- `diagram.update({ nodes, edges })` replaces either supplied collection and re-renders.
-- `diagram.destroy()` removes the SVG. Calling it more than once is safe.
+See [docs/API.md](docs/API.md) for options, graph schema, validation, lifecycle and accessibility. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for design and security boundaries.
 
-Nodes require unique `id` values and finite `x`/`y` coordinates. Edges require valid `from` and `to` node ids. Optional node fields: `label`, `width`, `height`, `className`. Optional edge fields: `label`, `animated`.
+## Development
 
-Options: `width` (800), `height` (480), `nodeWidth` (150), `nodeHeight` (64), `radius` (12), `className` (`td-diagram`), `ariaLabel` (`Diagram`), `interactive` (`true`), `animate` (`true`), `onNodeClick(node)`.
-
-## Examples and development
-
-Open `examples/network-map.html` or `examples/process-flow.html` through a local static server (ES modules do not run reliably from `file://`). Requires Node.js 18+ for tests:
+Requires Node.js 18+. No install step or third-party runtime package is needed.
 
 ```sh
 npm test
 npm run check
+npm run verify
+npm run serve
 ```
 
-Animation respects `prefers-reduced-motion`. Theme variables and light/dark presets are in `src/styles.css`.
+test/browser-smoke.html is a manual real-browser smoke page for SVG rendering, click handling, updates and teardown. Serve the repository over HTTP, open that page and confirm it reports PASS. CI runs the automated Node test suite and syntax checks on pushes and pull requests.
 
 ## Security
 
-Labels are inserted using DOM `textContent`; attributes are set with `setAttribute`. Event-handler-like input keys are ignored. The library makes no network requests and evaluates no dynamic code. Treat callback data as application input and validate it before using it elsewhere.
+Labels are inserted as text, SVG nodes are created through DOM APIs, graph references are validated before rendering, and remote content is never fetched or executed. Treat callback values and CSS class names as application input; validate them before passing them to other systems or HTML sinks.
 
 ## License
 
-GNU General Public License v3.0 or later. See `LICENSE`.
+GNU General Public License v3.0 or later; see [LICENSE](LICENSE).
